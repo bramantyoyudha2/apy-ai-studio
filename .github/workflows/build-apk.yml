@@ -1,0 +1,41 @@
+
+name: Build APY AI Studio APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip apy_ai_studio_starter.zip -d extracted
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Prepare Android project
+        working-directory: extracted/apy_ai_studio
+        run: flutter create --platforms=android .
+
+      - name: Install dependencies
+        working-directory: extracted/apy_ai_studio
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: extracted/apy_ai_studio
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: APY-AI-Studio-APK
+          path: extracted/apy_ai_studio/build/app/outputs/flutter-apk/app-release.apk
+          
